@@ -1,21 +1,73 @@
 # Job Feed
 
-The job board and search API use 325 fictional listings in
+The React job board and Flask search API use 325 fictional listings in
 `data/jobs.json`. A job qualifies if it accepts zero or one year of experience.
+The frontend uses Tailwind CSS and shadcn/ui.
 
-## Run the job board and API
+## Local setup
 
-Run these commands from the repository root.
+Use Python 3.10 or newer and Node.js 24 with npm. Run the commands from the
+repository root, the folder containing `requirements.txt` and `frontend/`.
+These examples use Windows PowerShell.
 
-```sh
-python -m pip install -r requirements.txt
-python -m flask --app jobfeed.api run
+### 1. Create the Python environment and install Flask
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-On Windows, you can use `py` in place of `python`.
+If `py` cannot find Python, create the environment using the full path to the
+installed `python.exe`. For a standard per-user Python 3.10 installation, use
+the following path. Adjust it if you installed Python elsewhere.
 
-Open the [job board](http://127.0.0.1:5000/) or
+```powershell
+$installedPython = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python310\python.exe'
+& $installedPython -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+The commands below call the project’s Python directly, so you can run them
+without activating the virtual environment.
+
+### 2. Install and build the frontend
+
+```powershell
+npm.cmd ci --prefix frontend
+npm.cmd run build --prefix frontend
+```
+
+The build writes the browser-ready files to `dist/`. Run the build again
+after frontend changes to see them on the Flask-served page.
+
+### 3. Start Flask
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app jobfeed.api run
+```
+
+Wait for `Running on http://127.0.0.1:5000` and leave the terminal open.
+Then open the [job board](http://127.0.0.1:5000/) or
 [try the Pune analyst API search](http://127.0.0.1:5000/jobs?city=Pune&q=analyst).
+Press **Ctrl+C** in that terminal to stop Flask. Once setup is complete, use
+this step to start the app again.
+
+On macOS or Linux, use `python3 -m venv .venv` to create the environment,
+`.venv/bin/python` to run Python commands, and `npm` in place of `npm.cmd`.
+
+## Frontend development
+
+With Flask running on port 5000, run this command from a second terminal
+in the repository root.
+
+```powershell
+npm.cmd run dev --prefix frontend
+```
+
+Open the local URL that Vite prints. Vite reloads the page as you edit it and
+forwards requests for the job feed to Flask.
+
+## Search API
 
 `GET /jobs` returns a JSON array sorted by posting date, newest first. The
 optional `city` filter accepts aliases such as Bangalore for Bengaluru. The
@@ -27,13 +79,19 @@ to include roles with higher or unspecified experience requirements.
 
 ## Build the static job board
 
-`python -m jobfeed.export_site` writes the page and its processed feed to
-`dist/`. Serve that directory with `python -m http.server --directory dist`.
-The GitHub Pages workflow runs the same export on pushes to `main`.
+```powershell
+npm.cmd run build --prefix frontend
+.\.venv\Scripts\python.exe -m jobfeed.export_site
+npm.cmd run preview --prefix frontend
+```
+
+Open the local URL that Vite prints. This preview serves the compiled page and
+its exported job data from `dist/`. The GitHub Pages workflow builds the same
+files on pushes to `main`.
 
 ## Run the tests
 
-```sh
-python -m pip install pytest
-python -m pytest -q
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pytest -q
 ```

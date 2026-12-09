@@ -1,15 +1,15 @@
-"""Build the static jobs page and its feed into dist/."""
+"""Export the fresher feed for the static frontend build."""
 
 import json
 from pathlib import Path
-from shutil import copytree
 
 from jobfeed.feed import load, search
 
 
 def main():
-    destination = Path("dist")
-    copytree(Path(__file__).with_name("web"), destination, dirs_exist_ok=True)
+    destination = Path(__file__).resolve().parents[1] / "dist"
+    if not (destination / "index.html").is_file():
+        raise SystemExit("Build the frontend first with npm run build --prefix frontend.")
     with (destination / "jobs.json").open("w", encoding="utf-8") as file:
         json.dump(search(load()), file, ensure_ascii=False)
         file.write("\n")

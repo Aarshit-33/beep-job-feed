@@ -1,9 +1,15 @@
+from pathlib import Path
+
 from flask import Flask, request
 
 from jobfeed.feed import load, search
 
 
-app = Flask(__name__, static_folder="web", static_url_path="")
+app = Flask(
+    __name__,
+    static_folder=Path(__file__).resolve().parents[1] / "dist",
+    static_url_path="",
+)
 
 
 @app.get("/")
