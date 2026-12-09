@@ -1,38 +1,56 @@
-"""Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
-import json, re
+"""Load, clean, and search the job feed."""
 
-CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
+import json
+import re
+
+
+CITY_ALIASES = {
+    "bangalore": "Bengaluru",
+    "gurgaon": "Gurugram",
+    "delhi": "New Delhi",
+    "navi mumbai": "Mumbai",
+}
 
 def load(path="data/jobs.json"):
-    with open(path) as f:
-        return json.load(f)
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
 
 def normalize_city(city):
-    c = city.strip()
-    return CITY_ALIASES.get(c, c.title())
+    city = city.strip()
+    return CITY_ALIASES.get(city.casefold(), city.title())
+
 
 def min_years(experience):
     """Smallest number of years a post accepts. 'Fresher'/'Internship' = 0."""
-    e = experience.lower()
-    if "fresher" in e or "intern" in e:
+    experience = (experience or "").casefold()
+    if "fresher" in experience or "intern" in experience:
         return 0
-    nums = re.findall(r"\d+", e)
-    return int(nums[-1]) if nums else None
+    return min(map(int, re.findall(r"\d+", experience)), default=None)
+
 
 def is_fresher(job):
-    """A post is for freshers if it accepts 0 or 1 years."""
-    y = min_years(job["experience"])
-    return y is not None and y <= 1
+    """A post is for freshers if it accepts zero or one year of experience."""
+    years = min_years(job.get("experience"))
+    return years is not None and years <= 1
+
 
 def dedupe(jobs):
-    """Remove the same post listed twice (same company + title + city)."""
-    seen, out = set(), []
-    for j in jobs:
-        k = (j["company"], j["title"], j["city"])
-        if k not in seen:
-            seen.add(k)
-            out.append(j)
-    return out
+    """Keep the first post for each normalized company, title, and city."""
+    seen = set()
+    unique = []
+    for job in jobs:
+        key = (
+            job["company"].strip().casefold(),
+            job["title"].strip().casefold(),
+            normalize_city(job["city"]).casefold(),
+        )
+        if key not in seen:
+            seen.add(key)
+            unique.append(job)
+    return unique
+
 
 def fresher_feed(jobs):
-    return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+    eligible = (job for job in jobs if is_fresher(job))
+    return [dict(job, city=normalize_city(job["city"])) for job in dedupe(eligible)]
