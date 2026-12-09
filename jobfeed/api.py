@@ -1,20 +1,23 @@
 from pathlib import Path
 
-from flask import Flask, request
+from flask import Flask, request, send_from_directory
 
 from jobfeed.feed import board_jobs, load, search
 
 
-app = Flask(
-    __name__,
-    static_folder=Path(__file__).resolve().parents[1] / "dist",
-    static_url_path="",
-)
+WEB_ROOT = Path(__file__).resolve().parents[1] / "dist"
+app = Flask(__name__, static_folder=None)
 
 
 @app.get("/")
+@app.get("/index.html")
 def index():
-    return app.send_static_file("index.html")
+    return send_from_directory(WEB_ROOT, "index.html")
+
+
+@app.get("/assets/<path:filename>")
+def get_asset(filename):
+    return send_from_directory(WEB_ROOT / "assets", filename)
 
 
 @app.get("/jobs")

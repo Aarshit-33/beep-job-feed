@@ -97,8 +97,9 @@ files on pushes to `main`.
 ## Deploy the job board and API on Vercel
 
 Import the repository using the **Flask** preset and the repository root
-as the Root Directory. `pyproject.toml` points Vercel to `jobfeed.api:app`.
-`vercel.json` builds the React page into `public/` and serves it at `/`.
+as the Root Directory. `pyproject.toml` declares Flask and points Vercel to
+`jobfeed.api:app`. `vercel.json` builds the React page into `dist/`.
+Flask serves the compiled page at `/` and its files under `/assets/`.
 The hosted page loads data from Flask at `/jobs.json`. Try the search API
 on the same domain at `/jobs?city=Pune&q=analyst`.
 
