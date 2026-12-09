@@ -25,7 +25,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - uses: actions/configure-pages@v6
+      - name: Build the frontend
+        run: |
+          npm ci --prefix frontend
+          npm run build --prefix frontend
       - name: Export the fresher feed
         run: python -m jobfeed.export_site
       - uses: actions/upload-pages-artifact@v5
