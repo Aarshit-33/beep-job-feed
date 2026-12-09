@@ -51,6 +51,22 @@ def dedupe(jobs):
     return unique
 
 
+def _clean_feed(jobs):
+    return [dict(job, city=normalize_city(job["city"])) for job in dedupe(jobs)]
+
+
 def fresher_feed(jobs):
-    eligible = (job for job in jobs if is_fresher(job))
-    return [dict(job, city=normalize_city(job["city"])) for job in dedupe(eligible)]
+    return _clean_feed(job for job in jobs if is_fresher(job))
+
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Return matching jobs with normalized cities, newest first."""
+    city = normalize_city(city or "").casefold()
+    role = (role_contains or "").strip().casefold()
+    newest_first = sorted(jobs, key=lambda job: job.get("posted_on") or "", reverse=True)
+    feed = fresher_feed(newest_first) if fresher_only else _clean_feed(newest_first)
+    return [
+        job for job in feed
+        if (not city or job["city"].casefold() == city)
+        and role in job["title"].casefold()
+    ]
