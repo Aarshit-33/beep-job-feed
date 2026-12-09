@@ -4,6 +4,8 @@ The React job board and Flask search API use 325 fictional listings in
 `data/jobs.json`. A job qualifies if it accepts zero or one year of experience.
 The frontend uses Tailwind CSS and shadcn/ui.
 
+Apply links open the sample URLs supplied with the listings.
+
 ## Local setup
 
 Use Python 3.10 or newer and Node.js 24 with npm. Run the commands from the

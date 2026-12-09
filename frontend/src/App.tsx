@@ -15,6 +15,7 @@ type Job = {
   city: string;
   experience: string;
   posted_on?: string;
+  url?: string;
 };
 
 type Feed = { status: "loading" | "error" } | { status: "ready"; jobs: Job[] };
@@ -28,6 +29,8 @@ const dates = new Intl.DateTimeFormat("en-IN", {
 });
 
 function JobCard({ job }: { job: Job }) {
+  const applyUrl = job.url && /^https?:\/\//i.test(job.url) ? job.url : undefined;
+
   return (
     <Card className="h-full gap-3 rounded-2xl py-4 shadow-none sm:py-5">
       <CardHeader className="gap-1 px-4 sm:px-5">
@@ -40,9 +43,23 @@ function JobCard({ job }: { job: Job }) {
           {job.experience}
         </Badge>
       </CardContent>
-      {job.posted_on && (
-        <CardFooter className="mt-auto px-4 text-sm text-muted-foreground sm:px-5">
-          <time dateTime={job.posted_on}>{dates.format(new Date(job.posted_on))}</time>
+      {(job.posted_on || applyUrl) && (
+        <CardFooter className="mt-auto flex-wrap gap-2 px-4 text-sm text-muted-foreground sm:px-5">
+          {job.posted_on && (
+            <time dateTime={job.posted_on}>{dates.format(new Date(job.posted_on))}</time>
+          )}
+          {applyUrl && (
+            <Button asChild className="ml-auto h-11 px-4">
+              <a
+                href={applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Apply for ${job.title} at ${job.company} (opens in a new tab)`}
+              >
+                Apply
+              </a>
+            </Button>
+          )}
         </CardFooter>
       )}
     </Card>
