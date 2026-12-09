@@ -73,3 +73,21 @@ def search(jobs, city=None, role_contains=None, fresher_only=True):
         if (not city or job["city"].casefold() == city)
         and role in job["title"].casefold()
     ]
+
+
+def board_jobs(jobs):
+    """Add the job board's display fields to a list of search results."""
+    listings = []
+    for job in jobs:
+        experience = job.get("experience") or ""
+        internship = re.search(
+            r"\bintern(?:ship)?s?\b", f"{job['title']} {experience}", re.IGNORECASE
+        )
+        listings.append(
+            dict(
+                job,
+                work_type="Internship" if internship else "Full-time",
+                minimum_years=min_years(experience),
+            )
+        )
+    return listings

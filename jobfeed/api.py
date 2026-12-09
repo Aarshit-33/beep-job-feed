@@ -2,7 +2,7 @@ from pathlib import Path
 
 from flask import Flask, request
 
-from jobfeed.feed import load, search
+from jobfeed.feed import board_jobs, load, search
 
 
 app = Flask(
@@ -18,10 +18,11 @@ def index():
 
 
 @app.get("/jobs")
-@app.get("/jobs.json")
+@app.get("/jobs.json", endpoint="job_board_feed")
 def get_jobs():
-    return search(
+    jobs = search(
         load(),
         city=request.args.get("city"),
         role_contains=request.args.get("q"),
     )
+    return board_jobs(jobs) if request.endpoint == "job_board_feed" else jobs

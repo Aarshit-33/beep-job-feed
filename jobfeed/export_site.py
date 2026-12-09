@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from jobfeed.feed import load, search
+from jobfeed.feed import board_jobs, load, search
 
 
 def main():
@@ -11,7 +11,7 @@ def main():
     if not (destination / "index.html").is_file():
         raise SystemExit("Build the frontend first with npm run build --prefix frontend.")
     with (destination / "jobs.json").open("w", encoding="utf-8") as file:
-        json.dump(search(load()), file, ensure_ascii=False)
+        json.dump(board_jobs(search(load())), file, ensure_ascii=False)
         file.write("\n")
 
 
