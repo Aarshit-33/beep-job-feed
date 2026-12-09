@@ -2,8 +2,10 @@
 
 import json
 import re
+from pathlib import Path
 
 
+DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "jobs.json"
 CITY_ALIASES = {
     "bangalore": "Bengaluru",
     "gurgaon": "Gurugram",
@@ -11,7 +13,8 @@ CITY_ALIASES = {
     "navi mumbai": "Mumbai",
 }
 
-def load(path="data/jobs.json"):
+
+def load(path=DATA_PATH):
     with open(path, encoding="utf-8") as file:
         return json.load(file)
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search sample fresher roles and internships by title and city.">
+  <title>Job Feed | Fresher jobs</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        Job Feed
+      </a>
+      <span class="sample-label">Sample listings</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title">Find your first role.</h1>
+      <p>Browse internships and roles that accept zero to one year of experience.</p>
+    </section>
+
+    <form class="filters" role="search" aria-label="Filter jobs" id="filters">
+      <label class="field">
+        <span>Job title</span>
+        <input id="query" type="search" placeholder="e.g. Data Analyst" autocomplete="off" disabled>
+      </label>
+      <label class="field">
+        <span>City</span>
+        <span class="select-wrap">
+          <select id="city" disabled>
+            <option value="">All cities</option>
+          </select>
+        </span>
+      </label>
+    </form>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <div>
+          <h2 id="results-title">Fresher jobs</h2>
+          <p id="status" class="status" role="status">Loading jobs…</p>
+        </div>
+        <button class="reset-button" id="reset" type="button" hidden>Clear filters</button>
+      </div>
+      <noscript><p>Enable JavaScript to search the job feed.</p></noscript>
+      <p class="notice" id="notice" hidden></p>
+      <ul class="job-list" id="jobs"></ul>
+      <button class="more-button" id="more" type="button" hidden>Show more jobs</button>
+    </section>
+  </main>
+
+  <template id="card">
+    <li>
+      <article class="job-card">
+        <div>
+          <h3 class="job-title"></h3>
+          <p class="company"></p>
+        </div>
+        <div class="job-details">
+          <span class="job-city"></span>
+          <span class="experience"></span>
+        </div>
+        <time class="posted"></time>
+      </article>
+    </li>
+  </template>
+</body>
+</html>
